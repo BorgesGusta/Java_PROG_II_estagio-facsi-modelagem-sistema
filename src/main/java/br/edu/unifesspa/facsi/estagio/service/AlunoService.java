@@ -66,6 +66,13 @@ public class AlunoService {
                 .toList();
     }
 
+    public void excluir(Long id) {
+        Aluno aluno = alunoRepository.findById(id)
+            .orElseThrow(() -> new AlunoNaoEncontradoException(id));
+            
+        alunoRepository.delete(aluno);
+    }
+
     private AlunoResponse converterParaResponse(Aluno aluno) {
         return new AlunoResponse(
                 aluno.getId(),
