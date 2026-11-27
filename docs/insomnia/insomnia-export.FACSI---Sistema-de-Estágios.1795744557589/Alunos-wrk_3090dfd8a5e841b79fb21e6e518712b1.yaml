@@ -1,0 +1,161 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Alunos
+meta:
+  id: wrk_3090dfd8a5e841b79fb21e6e518712b1
+  created: 1795743895964
+  modified: 1795743940803
+  description: ""
+collection:
+  - url: http://localhost:8080/api/alunos
+    name: Cadastrar aluno
+    meta:
+      id: req_367aecb1020845e3a4e7f09dbea622d2
+      created: 1795743895968
+      modified: 1795744060620
+      isPrivate: false
+      description: ""
+      sortKey: -1795743895968
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": 1,
+          "nome": "Gustavo Borges",
+          "cpf": "12345678900",
+          "email": "gustavo@exemplo.com",
+          "telefone": "94999999999",
+          "matricula": "20260001",
+          "curso": "Sistemas de Informação",
+          "situacaoAcademica": "ATIVO"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:8080/api/alunos
+    name: Listar alunos
+    meta:
+      id: req_1a5d6e36905040eb89128d5c3938396a
+      created: 1795744111341
+      modified: 1795744130008
+      isPrivate: false
+      description: ""
+      sortKey: -1795744111341
+    method: GET
+    body:
+      mimeType: application/json
+      text: |-
+        [
+          {
+            "id": 1,
+            "nome": "Gustavo Borges",
+            "cpf": "12345678900",
+            "email": "gustavo@exemplo.com",
+            "telefone": "94999999999",
+            "matricula": "20260001",
+            "curso": "Sistemas de Informação",
+            "situacaoAcademica": "ATIVO"
+          }
+        ]
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:8080/api/alunos/999
+    name: Buscar aluno por ID
+    meta:
+      id: req_5a1a367236b340179da380fb2c2acd99
+      created: 1795744155257
+      modified: 1795744408263
+      isPrivate: false
+      description: ""
+      sortKey: -1795744155257
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:8080/api/alunos/1
+    name: Atualizar aluno
+    meta:
+      id: req_5a78a8f127dd41feb2c994b2e0b15073
+      created: 1795744325056
+      modified: 1795744347466
+      isPrivate: false
+      description: ""
+      sortKey: -1795744325056
+    method: PUT
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "nome": "Gustavo Borges Atualizado",
+          "cpf": "12345678900",
+          "email": "gustavo@facsi.edu.br",
+          "telefone": "94988888888",
+          "matricula": "20260001",
+          "curso": "Sistemas de Informação",
+          "situacaoAcademica": "ATIVO"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:8080/api/alunos/1
+    name: Excluir aluno
+    meta:
+      id: req_422f8e99f5474359b67245160304cb56
+      created: 1795744360444
+      modified: 1795744385431
+      isPrivate: false
+      description: ""
+      sortKey: -1795744360444
+    method: DELETE
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_6ab0b026eae644effb0d76354dbab6d7c26b20c9
+    created: 1795743895966
+    modified: 1795743895966
+environments:
+  name: Base Environment
+  meta:
+    id: env_6ab0b026eae644effb0d76354dbab6d7c26b20c9
+    created: 1795743895965
+    modified: 1795743895965
+    isPrivate: false
