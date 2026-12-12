@@ -1,304 +1,180 @@
-# Sistema de Gestão de Estágios — FACSI
+# Sistema de Gestão de Estágios FACSI
 
-Projeto acadêmico desenvolvido para a disciplina de **Programação II**, com foco na modelagem e implementação, em Java, do domínio de gestão de estágios da FACSI/Unifesspa.
+Projeto desenvolvido em Java para a disciplina de Programação II, com o objetivo de representar e organizar as principais etapas do processo de estágio da FACSI.
 
-A versão atual implementa o fluxo principal do estágio em memória, regras de negócio, validações, menu interativo em terminal e testes automatizados. A prioridade desta etapa é consolidar corretamente o domínio antes de adicionar persistência, API ou interface web.
+A branch `main` corresponde à versão estável do projeto, com foco em modelagem orientada a objetos, regras de negócio, interação pelo terminal e testes automatizados.
 
-## Estado atual
+## Objetivo
 
-A versão funcional em Java puro contempla:
+O sistema representa o fluxo de um estágio desde sua formalização até o encerramento, permitindo trabalhar com informações relacionadas a aluno, concedente, documentos, frequência, carga horária, relatório final e avaliação.
 
-- modelagem orientada a objetos do domínio de estágios;
-- cadastro em memória de aluno, concedente, convênio, vaga e candidatura;
-- formalização do estágio com termo, plano de atividades e seguro;
-- estágio interno e externo;
-- estágio obrigatório e não obrigatório;
-- supervisor e professor orientador;
-- controle de frequência;
-- cálculo de carga horária diária, semanal e total;
-- validação de estágios simultâneos;
-- relatório final e avaliação;
-- validação de início e encerramento;
-- menu interativo no terminal;
-- cenários de demonstração;
-- testes automatizados com JUnit 5.
+## Estrutura do sistema
 
-O fluxo principal do estágio é:
+A classe `Estagio` concentra o fluxo principal do sistema e se relaciona com as demais classes do domínio.
+
+Entre as principais classes estão:
+
+- `Pessoa`
+- `Aluno`
+- `Professor`
+- `Profissional`
+- `Estagio`
+- `Concedente`
+- `Convenio`
+- `Vaga`
+- `Candidatura`
+- `TermoCompromisso`
+- `PlanoAtividades`
+- `ApoliceSeguro`
+- `RegistroFrequencia`
+- `RelatorioFinal`
+- `AvaliacaoEstagio`
+
+`Pessoa` é uma classe abstrata utilizada como base para `Aluno`, `Professor` e `Profissional`.
+
+As principais validações do domínio são organizadas nas classes:
+
+- `ValidadorEstagio`
+- `ValidadorCargaHoraria`
+
+## Fluxo principal do estágio
 
 ```text
 EM_FORMALIZACAO
-        |
-        | iniciar()
-        v
-      ATIVO
-        |
-        | frequência
-        | relatório final
-        | avaliação
-        v
-    encerrar()
-        |
-        v
-    ENCERRADO
+       ↓
+     ATIVO
+       ↓
+   ENCERRADO
 ```
 
-O enum `StatusEstagio` também prevê o estado `CANCELADO`.
+O estágio também pode assumir o status `CANCELADO`.
 
-## Tecnologias
+## Principais regras de negócio
 
-- Java 17
-- Maven
-- JUnit Jupiter 5.11.4
-- aplicação de terminal, sem framework web nesta etapa
+- O estágio precisa atender às condições necessárias antes de ser iniciado.
+- Somente estágio ativo pode receber registros de frequência.
+- Os registros precisam possuir data válida e quantidade de horas maior que zero.
+- São verificados os limites de carga horária diária e semanal.
+- Estágios externos possuem validações relacionadas ao convênio.
+- Estágio não obrigatório possui regras relacionadas à remuneração e auxílio-transporte.
+- O encerramento depende do atendimento das regras previstas pelo sistema.
+- O status do estágio é controlado pelo próprio domínio.
 
-## Organização do projeto
+## Casos de uso principais
 
-```text
-src/main/java/br/edu/unifesspa/facsi/estagio/
-├── Main.java
-├── Menu.java
-├── MenuEstagio.java
-├── DadosExemplo.java
-├── EntradaEncerradaException.java
-├── enums/
-│   ├── AmbitoEstagio.java
-│   ├── ModalidadeEstagio.java
-│   ├── OrigemEstagio.java
-│   └── StatusEstagio.java
-├── model/
-│   ├── Pessoa.java
-│   ├── Aluno.java
-│   ├── Professor.java
-│   ├── Profissional.java
-│   ├── Concedente.java
-│   ├── Convenio.java
-│   ├── Vaga.java
-│   ├── Candidatura.java
-│   ├── Estagio.java
-│   ├── TermoCompromisso.java
-│   ├── PlanoAtividades.java
-│   ├── ApoliceSeguro.java
-│   ├── RegistroFrequencia.java
-│   ├── RelatorioFinal.java
-│   └── AvaliacaoEstagio.java
-└── regras/
-    ├── ValidadorEstagio.java
-    └── ValidadorCargaHoraria.java
-```
+### UC01 — Iniciar estágio
 
-A separação de pacotes é feita por responsabilidade:
+Permite iniciar um estágio que esteja em formalização e atenda às condições necessárias.
 
-- `model`: entidades e conceitos do domínio;
-- `enums`: conjuntos fechados de valores utilizados pelo domínio;
-- `regras`: validações e regras de negócio;
-- `Menu` e `MenuEstagio`: interação com o usuário no terminal;
-- `DadosExemplo`: montagem de cenários para estudo e demonstração.
+Fluxo resumido:
 
-## Modelo de pessoas
+1. O usuário seleciona o estágio.
+2. O sistema verifica as condições para início.
+3. Se as regras forem atendidas, o estágio é iniciado.
+4. O status passa para `ATIVO`.
 
-`Pessoa` é uma classe abstrata utilizada como base para:
+Caso alguma condição não seja atendida, o estágio permanece sem alteração.
 
-```text
-Pessoa
-├── Aluno
-├── Professor
-└── Profissional
-```
+### UC02 — Registrar frequência
 
-No estágio:
+Permite registrar a data, a quantidade de horas e a atividade realizada durante o estágio.
 
-- o aluno é o discente que realiza o estágio;
-- o supervisor é modelado como `Pessoa`;
-- o orientador é modelado como `Professor`.
+Fluxo resumido:
 
-## Classe central: Estagio
+1. O usuário seleciona um estágio ativo.
+2. Informa a data.
+3. Informa a quantidade de horas.
+4. Informa a atividade realizada.
+5. O sistema valida os dados.
+6. O registro é associado ao estágio.
 
-`Estagio` concentra o estado e os comportamentos diretamente ligados ao estágio.
+Registros com estágio inativo, data inválida ou quantidade de horas inválida não são aceitos.
 
-Entre suas responsabilidades estão:
+### UC03 — Encerrar estágio
 
-- iniciar e encerrar o estágio;
-- armazenar período, modalidade, origem, âmbito e status;
-- relacionar aluno, concedente, documentos e responsáveis;
-- registrar frequência;
-- calcular horas realizadas;
-- calcular horas por data e semana;
-- verificar limites de carga horária;
-- verificar sobreposição de períodos.
+Permite finalizar formalmente o estágio após o atendimento das condições necessárias.
 
-O status inicial é definido pelo próprio construtor como `EM_FORMALIZACAO`. O código não expõe um setter público para alterar diretamente o status, preservando as transições controladas pelo domínio.
+Fluxo resumido:
 
-## Regras para início
+1. O usuário seleciona o estágio.
+2. Informa a data real de término.
+3. O sistema verifica a data e as regras de encerramento.
+4. Se as condições forem atendidas, o estágio é encerrado.
+5. O status passa para `ENCERRADO`.
 
-O método `Estagio.iniciar()` utiliza `ValidadorEstagio.podeIniciar(...)`.
+Caso existam pendências ou dados incompatíveis, o encerramento não é realizado.
 
-Para iniciar, o estágio precisa atender às condições modeladas, entre elas:
+## Diagramas
 
-- estar em `EM_FORMALIZACAO`;
-- possuir âmbito definido;
-- possuir período válido;
-- possuir termo de compromisso;
-- possuir ao menos um plano de atividades;
-- possuir apólice vigente na data de início;
-- possuir convênio vigente quando o estágio for externo;
-- possuir bolsa e auxílio-transporte quando for não obrigatório.
+### Diagrama de classes
 
-Quando todas as regras são atendidas, o status passa para `ATIVO`.
+O diagrama apresenta as principais classes do sistema, suas relações, heranças e multiplicidades.
 
-## Frequência e carga horária
+![Diagrama de classes](docs/diagramas/diagrama_de_classes.png)
 
-O sistema registra atividades somente para estágio ativo e dentro do período válido.
+Arquivo editável:
 
-Os limites utilizados no modelo são:
+`docs/diagramas/diagrama_de_classes.drawio`
 
-- máximo de 6 horas por dia;
-- máximo de 30 horas por semana;
-- mínimo de 170 horas para encerramento de estágio obrigatório.
+### Diagrama de casos de uso
 
-Uma frequência que excede o limite pode ser mantida como registro para permitir a identificação da irregularidade. Nesse caso, o sistema sinaliza o problema e o encerramento fica bloqueado enquanto houver violação diária ou semanal.
+O diagrama de casos de uso apresenta os três principais fluxos do sistema:
 
-## Estágios simultâneos
+- UC01 — Iniciar estágio
+- UC02 — Registrar frequência
+- UC03 — Encerrar estágio
 
-`ValidadorCargaHoraria` verifica regras envolvendo mais de um estágio do mesmo aluno, incluindo:
+> O arquivo do diagrama de casos de uso poderá ser adicionado à pasta `docs/diagramas`.
 
-- soma das horas diárias em estágios simultâneos;
-- soma das horas semanais;
-- sobreposição de períodos;
-- limite de dois estágios não obrigatórios simultâneos.
+## Testes automatizados
 
-## Regras para encerramento
+A versão estável possui **73 testes automatizados**, utilizando JUnit.
 
-O estágio só pode ser encerrado quando:
-
-- estiver `ATIVO`;
-- possuir registros de frequência;
-- possuir relatório final;
-- possuir avaliação;
-- o resultado da avaliação for `APROVADO`;
-- a carga mínima de 170 horas for cumprida quando o estágio for obrigatório;
-- o limite diário de 6 horas estiver respeitado;
-- o limite semanal de 30 horas estiver respeitado;
-- a data real de encerramento for coerente com o início e com o último registro de frequência.
-
-O método `ValidadorEstagio.listarPendenciasEncerramento(...)` informa os requisitos que ainda impedem o encerramento.
-
-## Menu interativo
-
-Depois da compilação, execute:
-
-```bash
-java -cp target/classes br.edu.unifesspa.facsi.estagio.Menu
-```
-
-O menu principal disponibiliza:
-
-```text
-1 - Estágios
-2 - Executar demonstração completa
-3 - Informações do projeto
-0 - Sair
-```
-
-O submenu de estágios permite visualizar o estágio, iniciar, registrar e consultar frequência, consultar carga horária, registrar relatório e avaliação, verificar pendências e encerrar o estágio.
-
-A opção de preenchimento automático de carga horária existe apenas para facilitar demonstrações e testes manuais do projeto.
-
-## Build
-
-Para compilar:
-
-```bash
-mvn compile
-```
-
-Para limpar, compilar e executar todos os testes:
+Para executar:
 
 ```bash
 mvn clean test
 ```
 
-## Testes automatizados
+Resultado esperado:
 
-A suíte atual possui **73 testes automatizados**, distribuídos em:
+```text
+Tests run: 73, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
 
-| Classe de teste | Testes |
-| --- | ---: |
-| `ValidadorEstagioTest` | 42 |
-| `ValidadorCargaHorariaTest` | 9 |
-| `EstagioTest` | 15 |
-| `DadosExemploTest` | 4 |
-| `MenuEstagioTest` | 2 |
-| `MenuTest` | 1 |
-| **Total** | **73** |
+## Tecnologias utilizadas
 
-Os testes cobrem, entre outros cenários:
+- Java
+- Maven
+- JUnit
+- Git
+- GitHub
 
-- início válido e inválido;
-- convênio e apólice;
-- estágio interno e externo;
-- contrapartida do estágio não obrigatório;
-- registro de frequência;
-- períodos e sobreposição;
-- limites diário e semanal;
-- simultaneidade;
-- carga mínima;
-- relatório e avaliação;
-- data de encerramento;
-- bloqueio de encerramento com carga horária irregular.
+## Como executar
 
-Última validação desta versão: **73 testes executados, 0 falhas e 0 erros**, incluindo teste de integração do fluxo de terminal.
+Compile o projeto:
 
-## Modelagem e UML
+```bash
+mvn compile
+```
 
-A modelagem, decisões e documentação detalhada são mantidas em repositório separado:
+Execute os testes:
 
-[Obsidian_PROG_II_Estagio-FACSI---Modelagem-e-Sistema](https://github.com/BorgesGusta/Obsidian_PROG_II_Estagio-FACSI---Modelagem-e-Sistema)
+```bash
+mvn clean test
+```
 
-A documentação UML deve ser mantida sincronizada com o código à medida que o domínio evolui.
+## Organização das branches
 
-## Próxima fase: Spring e persistência
+A branch `main` representa a versão estável do projeto.
 
-A implementação atual foi mantida propositalmente em Java puro para validar primeiro orientação a objetos, domínio e regras de negócio.
+A branch:
 
-Depois do fechamento desta versão, a evolução planejada pode incluir:
+```text
+evolucao/spring-boot
+```
 
-1. Spring Boot;
-2. organização em camadas de aplicação;
-3. persistência com Spring Data JPA;
-4. banco de dados;
-5. serviços para os casos de uso;
-6. API REST;
-7. tratamento de erros HTTP;
-8. testes de integração;
-9. eventual interface web.
+contém uma evolução experimental utilizando Spring Boot, API REST, JPA/Hibernate, banco H2, CRUD de alunos e testes da API.
 
-A adoção de Spring deve reaproveitar o domínio e as regras existentes, evitando reescrever a lógica que já foi validada.
-
-## Situação da versão atual
-
-Nesta etapa, o núcleo funcional em Java puro é considerado estável para refinamento. As próximas atividades antes da evolução para Spring são:
-
-- revisão final entre código e UML;
-- pequenos refinamentos de usabilidade;
-- consolidação da versão estável;
-- revisão e estudo dos conceitos de Programação II presentes no código.
-
-## Conceitos de Programação II presentes no projeto
-
-O projeto permite estudar na prática:
-
-- classes e objetos;
-- atributos e métodos;
-- construtores;
-- encapsulamento;
-- herança;
-- classe abstrata;
-- associações;
-- polimorfismo;
-- enums;
-- Collections;
-- métodos e constantes `static`;
-- exceções;
-- separação de responsabilidades;
-- regras de negócio;
-- testes automatizados com JUnit.
+Essa evolução foi mantida separada para preservar a versão principal alinhada ao escopo da disciplina.
