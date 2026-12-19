@@ -1,5 +1,6 @@
 package br.edu.unifesspa.facsi.estagio;
 
+import br.edu.unifesspa.facsi.estagio.regras.ValidadorCargaHoraria;
 import br.edu.unifesspa.facsi.estagio.enums.AmbitoEstagio;
 import br.edu.unifesspa.facsi.estagio.enums.ModalidadeEstagio;
 import br.edu.unifesspa.facsi.estagio.enums.OrigemEstagio;
@@ -34,10 +35,12 @@ public class DadosExemplo {
             if (dia.getDayOfWeek() != DayOfWeek.SATURDAY && dia.getDayOfWeek() != DayOfWeek.SUNDAY) {
                 int livresNoDia = Estagio.LIMITE_HORAS_DIARIAS - estagio.calcularHorasNaData(dia);
                 int livresNaSemana = Estagio.LIMITE_HORAS_SEMANAIS - estagio.calcularHorasNaSemana(dia);
-                int horas = Math.min(Math.min(livresNoDia, livresNaSemana), ValidadorEstagio.calcularHorasFaltantes(estagio));
+                int horas = Math.min(Math.min(livresNoDia, livresNaSemana),
+                        ValidadorEstagio.calcularHorasFaltantes(estagio));
 
                 if (horas > 0) {
-                    RegistroFrequencia registro = new RegistroFrequencia(dia, horas, "Atividade de demonstração", estagio);
+                    RegistroFrequencia registro = new RegistroFrequencia(dia, horas, "Atividade de demonstração",
+                            estagio);
                     if (!estagio.adicionarRegistroFrequencia(registro)) {
                         break;
                     }
@@ -59,17 +62,17 @@ public class DadosExemplo {
                 "(94) 99999-0000",
                 "2026000000",
                 "Sistemas de Informação",
-                "ATIVO"
-        );
+                "ATIVO");
 
-        Concedente concedente =
-                new Concedente("Empresa Exemplo Ltda", "00.000.000/0001-00");
+        Concedente concedente = new Concedente(
+                "Empresa Exemplo Ltda",
+                "00.000.000/0001-00",
+                AmbitoEstagio.EXTERNO);
 
         concedente.setId(1L);
         concedente.setTipo("EMPRESA_PRIVADA");
 
-        Convenio convenio =
-                new Convenio("CONV-2026/001", concedente);
+        Convenio convenio = new Convenio("CONV-2026/001", concedente);
 
         convenio.setId(1L);
         convenio.setDataInicio(LocalDate.of(2026, 1, 1));
@@ -82,9 +85,7 @@ public class DadosExemplo {
                 aluno,
                 concedente,
                 ModalidadeEstagio.OBRIGATORIO,
-                OrigemEstagio.CONTATO_DIRETO,
-                AmbitoEstagio.EXTERNO
-        );
+                OrigemEstagio.CONTATO_DIRETO);
 
         estagio.setId(1L);
         estagio.setDataInicio(LocalDate.of(2026, 3, 1));
@@ -94,8 +95,7 @@ public class DadosExemplo {
         estagio.setCargaHorariaTotalPrevista(170);
         estagio.setConvenio(convenio);
 
-        TermoCompromisso termo =
-                new TermoCompromisso(estagio, LocalDate.of(2026, 2, 15));
+        TermoCompromisso termo = new TermoCompromisso(estagio, LocalDate.of(2026, 2, 15));
 
         termo.setId(1L);
         termo.setRemunerado(true);
@@ -105,19 +105,16 @@ public class DadosExemplo {
 
         estagio.setTermoCompromisso(termo);
 
-        PlanoAtividades plano =
-                new PlanoAtividades(estagio, "Desenvolvimento de Software");
+        PlanoAtividades plano = new PlanoAtividades(estagio, "Desenvolvimento de Software");
 
         plano.setId(1L);
         plano.setObjetivoGeral(
-                "Aplicar conceitos de Orientação a Objetos"
-        );
+                "Aplicar conceitos de Orientação a Objetos");
         plano.setStatus("APROVADO");
 
         estagio.adicionarPlanoAtividades(plano);
 
-        ApoliceSeguro apolice =
-                new ApoliceSeguro("AP-123456", "Seguradora Exemplo");
+        ApoliceSeguro apolice = new ApoliceSeguro("AP-123456", "Seguradora Exemplo");
 
         apolice.setId(1L);
         apolice.setDataInicio(LocalDate.of(2026, 1, 1));
@@ -128,4 +125,49 @@ public class DadosExemplo {
 
         return estagio;
     }
+
+    public static void demonstrarEstagiosSimultaneos() {
+        Estagio primeiro = criarEstagioFormalizado();
+        Estagio segundo = criarEstagioFormalizado();
+
+        Aluno aluno = primeiro.getAluno();
+
+        segundo.setAluno(aluno);
+        segundo.setId(2L);
+        segundo.setModalidade(ModalidadeEstagio.NAO_OBRIGATORIO);
+
+        if (!primeiro.iniciar() || !segundo.iniciar()) {
+            System.out.println("Não foi possível iniciar os estágios.");
+            return;
+        }
+
+        LocalDate data = LocalDate.of(2026, 3, 9);
+
+        primeiro.adicionarRegistroFrequencia(
+                new RegistroFrequencia(data, 4, "Desenvolvimento", primeiro));
+
+        segundo.adicionarRegistroFrequencia(
+                new RegistroFrequencia(data, 3, "Suporte técnico", segundo));
+
+        System.out.println();
+        System.out.println("=== ESTÁGIOS SIMULTÂNEOS ===");
+        System.out.println("Aluno: " + aluno.getNome());
+        System.out.println("Quantidade de estágios: " + aluno.getEstagios().size());
+
+        for (Estagio estagio : aluno.getEstagios()) {
+            System.out.println();
+            System.out.println("Estágio: " + estagio.getId());
+            System.out.println("Modalidade: " + estagio.getModalidade());
+            System.out.println("Horas realizadas: " + estagio.calcularHorasRealizadas());
+            System.out.println("Limite diário individual: " + estagio.respeitaLimiteDiario());
+        }
+
+        System.out.println();
+        System.out.println("Limite diário do aluno: "
+                + ValidadorCargaHoraria.respeitaLimiteDiario(aluno));
+
+        System.out.println("Limite semanal do aluno: "
+                + ValidadorCargaHoraria.respeitaLimiteSemanal(aluno));
+    }
+
 }

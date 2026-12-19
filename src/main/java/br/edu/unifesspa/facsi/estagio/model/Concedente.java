@@ -1,4 +1,7 @@
+
 package br.edu.unifesspa.facsi.estagio.model;
+
+import br.edu.unifesspa.facsi.estagio.enums.AmbitoEstagio;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,11 +14,13 @@ public class Concedente {
     private String documento;
     private String email;
     private String telefone;
+    private AmbitoEstagio ambito;
     private List<Convenio> convenios = new ArrayList<>();
 
-    public Concedente(String nome, String documento) {
+    public Concedente(String nome, String documento, AmbitoEstagio ambito) {
         this.nome = nome;
         this.documento = documento;
+        this.ambito = ambito;
     }
 
     public void adicionarConvenio(Convenio convenio) {
@@ -68,6 +73,10 @@ public class Concedente {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
+    }
+
+    public AmbitoEstagio getAmbito() {
+        return ambito;
     }
 
     public List<Convenio> getConvenios() {

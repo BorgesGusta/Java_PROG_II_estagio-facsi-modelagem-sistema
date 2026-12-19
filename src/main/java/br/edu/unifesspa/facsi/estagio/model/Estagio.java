@@ -19,7 +19,6 @@ public class Estagio {
     private Long id;
     private ModalidadeEstagio modalidade;
     private OrigemEstagio origem;
-    private AmbitoEstagio ambito;
     private LocalDate dataInicio;
     private LocalDate dataFimPrevista;
     private LocalDate dataFimReal;
@@ -52,14 +51,11 @@ public class Estagio {
             Aluno aluno,
             Concedente concedente,
             ModalidadeEstagio modalidade,
-            OrigemEstagio origem,
-            AmbitoEstagio ambito
-    ) {
-        this.aluno = aluno;
+            OrigemEstagio origem) {
+        setAluno(aluno);
         this.concedente = concedente;
         this.modalidade = modalidade;
         this.origem = origem;
-        this.ambito = ambito;
         this.status = StatusEstagio.EM_FORMALIZACAO;
     }
 
@@ -179,7 +175,8 @@ public class Estagio {
         return data.with(DayOfWeek.MONDAY).equals(outraData.with(DayOfWeek.MONDAY));
     }
 
-    // Sem data definida, o período é tratado como aberto para que as regras de simultaneidade não sejam contornadas.
+    // Sem data definida, o período é tratado como aberto para que as regras de
+    // simultaneidade não sejam contornadas.
     public LocalDate getInicioPeriodo() {
         return dataInicio != null ? dataInicio : LocalDate.MIN;
     }
@@ -225,11 +222,11 @@ public class Estagio {
     }
 
     public AmbitoEstagio getAmbito() {
-        return ambito;
-    }
+        if (concedente == null) {
+            return null;
+        }
 
-    public void setAmbito(AmbitoEstagio ambito) {
-        this.ambito = ambito;
+        return concedente.getAmbito();
     }
 
     public LocalDate getDataInicio() {
@@ -289,7 +286,21 @@ public class Estagio {
     }
 
     public void setAluno(Aluno aluno) {
+        if (aluno == null) {
+            throw new IllegalArgumentException(
+                    "O estágio deve possuir um aluno.");
+        }
+
+        if (this.aluno == aluno) {
+            return;
+        }
+
+        if (this.aluno != null) {
+            this.aluno.desvincularEstagio(this);
+        }
+
         this.aluno = aluno;
+        aluno.vincularEstagio(this);
     }
 
     public Concedente getConcedente() {
@@ -297,6 +308,24 @@ public class Estagio {
     }
 
     public void setConcedente(Concedente concedente) {
+
+        if (supervisor instanceof Profissional) {
+            Profissional profissional = (Profissional) supervisor;
+
+            if (profissional.getConcedente() != concedente) {
+                throw new IllegalArgumentException(
+                        "A concedente deve ser a mesma do supervisor.");
+            }
+        }
+
+        if (supervisor instanceof Professor) {
+            if (concedente == null
+                    || concedente.getAmbito() != AmbitoEstagio.INTERNO) {
+                throw new IllegalArgumentException(
+                        "O professor só pode supervisionar estágios internos.");
+            }
+        }
+
         this.concedente = concedente;
     }
 
@@ -353,6 +382,27 @@ public class Estagio {
     }
 
     public void setSupervisor(Pessoa supervisor) {
+
+        if (supervisor instanceof Profissional) {
+            Profissional profissional = (Profissional) supervisor;
+
+            if (profissional.getConcedente() != this.concedente) {
+                throw new IllegalArgumentException(
+                        "O supervisor deve pertencer à concedente do estágio.");
+            }
+
+        } else if (supervisor instanceof Professor) {
+
+            if (getAmbito() != AmbitoEstagio.INTERNO) {
+                throw new IllegalArgumentException(
+                        "O professor só pode supervisionar estágios internos.");
+            }
+
+        } else if (supervisor != null) {
+            throw new IllegalArgumentException(
+                    "Supervisor deve ser um profissional ou professor.");
+        }
+
         this.supervisor = supervisor;
     }
 

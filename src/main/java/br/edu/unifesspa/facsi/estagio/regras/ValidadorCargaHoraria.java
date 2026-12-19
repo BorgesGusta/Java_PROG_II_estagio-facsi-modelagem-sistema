@@ -17,37 +17,42 @@ public class ValidadorCargaHoraria {
     private ValidadorCargaHoraria() {
     }
 
-    public static boolean respeitaLimiteDiario(Aluno aluno, List<Estagio> estagios) {
-        List<Estagio> estagiosAtivos = filtrarEstagiosAtivosDoAluno(aluno, estagios);
+    public static boolean respeitaLimiteDiario(Aluno aluno) {
+        List<Estagio> estagiosAtivos = filtrarEstagiosAtivosDoAluno(aluno);
+
         for (Estagio estagio : estagiosAtivos) {
             List<Estagio> simultaneos = filtrarSimultaneos(estagio, estagiosAtivos);
+
             for (RegistroFrequencia registro : estagio.getRegistrosFrequencia()) {
                 if (somarHorasNaData(simultaneos, registro.getData()) > Estagio.LIMITE_HORAS_DIARIAS) {
                     return false;
                 }
             }
         }
+
         return true;
     }
 
-    public static boolean respeitaLimiteSemanal(Aluno aluno, List<Estagio> estagios) {
-        List<Estagio> estagiosAtivos = filtrarEstagiosAtivosDoAluno(aluno, estagios);
+    public static boolean respeitaLimiteSemanal(Aluno aluno) {
+        List<Estagio> estagiosAtivos = filtrarEstagiosAtivosDoAluno(aluno);
+
         for (Estagio estagio : estagiosAtivos) {
             List<Estagio> simultaneos = filtrarSimultaneos(estagio, estagiosAtivos);
+
             for (RegistroFrequencia registro : estagio.getRegistrosFrequencia()) {
                 if (somarHorasNaSemana(simultaneos, registro.getData()) > Estagio.LIMITE_HORAS_SEMANAIS) {
                     return false;
                 }
             }
         }
+
         return true;
     }
 
-    // O maior número de estágios vigentes ao mesmo tempo sempre ocorre no início de algum deles,
-    // por isso basta contar quantos estão vigentes em cada data de início.
-    public static boolean respeitaLimiteEstagiosNaoObrigatorios(Aluno aluno, List<Estagio> estagios) {
+    public static boolean respeitaLimiteEstagiosNaoObrigatorios(Aluno aluno) {
         List<Estagio> naoObrigatorios = new ArrayList<>();
-        for (Estagio estagio : filtrarEstagiosAtivosDoAluno(aluno, estagios)) {
+
+        for (Estagio estagio : filtrarEstagiosAtivosDoAluno(aluno)) {
             if (estagio.getModalidade() == ModalidadeEstagio.NAO_OBRIGATORIO) {
                 naoObrigatorios.add(estagio);
             }
@@ -55,57 +60,68 @@ public class ValidadorCargaHoraria {
 
         for (Estagio estagio : naoObrigatorios) {
             int vigentesNoInicio = 0;
+
             for (Estagio outro : naoObrigatorios) {
                 if (outro.estaVigenteEm(estagio.getInicioPeriodo())) {
                     vigentesNoInicio++;
                 }
             }
+
             if (vigentesNoInicio > LIMITE_ESTAGIOS_NAO_OBRIGATORIOS_SIMULTANEOS) {
                 return false;
             }
         }
+
         return true;
     }
 
-    public static boolean respeitaRegrasDeSimultaneidade(Aluno aluno, List<Estagio> estagios) {
-        return respeitaLimiteDiario(aluno, estagios)
-                && respeitaLimiteSemanal(aluno, estagios)
-                && respeitaLimiteEstagiosNaoObrigatorios(aluno, estagios);
+    public static boolean respeitaRegrasDeSimultaneidade(Aluno aluno) {
+        return respeitaLimiteDiario(aluno)
+                && respeitaLimiteSemanal(aluno)
+                && respeitaLimiteEstagiosNaoObrigatorios(aluno);
     }
 
-    private static List<Estagio> filtrarEstagiosAtivosDoAluno(Aluno aluno, List<Estagio> estagios) {
+    private static List<Estagio> filtrarEstagiosAtivosDoAluno(Aluno aluno) {
         List<Estagio> estagiosAtivos = new ArrayList<>();
-        for (Estagio estagio : estagios) {
-            if (estagio.getAluno() == aluno && estagio.getStatus() == StatusEstagio.ATIVO) {
+
+        for (Estagio estagio : aluno.getEstagios()) {
+            if (estagio.getStatus() == StatusEstagio.ATIVO) {
                 estagiosAtivos.add(estagio);
             }
         }
+
         return estagiosAtivos;
     }
 
     private static List<Estagio> filtrarSimultaneos(Estagio referencia, List<Estagio> estagios) {
         List<Estagio> simultaneos = new ArrayList<>();
+
         for (Estagio estagio : estagios) {
             if (estagio.possuiPeriodoSobreposto(referencia)) {
                 simultaneos.add(estagio);
             }
         }
+
         return simultaneos;
     }
 
     private static int somarHorasNaData(List<Estagio> estagios, LocalDate data) {
         int total = 0;
+
         for (Estagio estagio : estagios) {
             total += estagio.calcularHorasNaData(data);
         }
+
         return total;
     }
 
     private static int somarHorasNaSemana(List<Estagio> estagios, LocalDate dataReferencia) {
         int total = 0;
+
         for (Estagio estagio : estagios) {
             total += estagio.calcularHorasNaSemana(dataReferencia);
         }
+
         return total;
     }
 }
