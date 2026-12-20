@@ -24,3 +24,7 @@ out/
 # Environment
 .env
 .env.*
+
+# Backups
+*.backup
+*.bkp
