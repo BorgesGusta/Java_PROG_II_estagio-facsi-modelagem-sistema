@@ -11,6 +11,8 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class EstagioTest {
 
@@ -20,7 +22,10 @@ class EstagioTest {
 
     private final Aluno aluno = new Aluno(1L, "Aluno Teste", "000.000.000-00", "aluno@teste.com",
             "(94) 99999-0000", "2026000000", "Sistemas de Informação", "ATIVO");
-    private final Concedente concedente = new Concedente("Empresa Teste", "00.000.000/0001-00");
+    private final Concedente concedente = new Concedente(
+            "Empresa Teste",
+            "00.000.000/0001-00",
+            AmbitoEstagio.EXTERNO);
 
     @Test
     void deveSomarRegistrosDaMesmaData() {
@@ -155,11 +160,227 @@ class EstagioTest {
         assertFalse(estagio.respeitaLimiteDiario());
     }
 
+    // Testes da associação entre Aluno e Estagio
+
+    @Test
+    void alunoDeveIniciarSemEstagios() {
+        assertTrue(aluno.getEstagios().isEmpty());
+    }
+
+    @Test
+    void deveVincularEstagioAoAluno() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        assertSame(aluno, estagio.getAluno());
+        assertTrue(aluno.getEstagios().contains(estagio));
+    }
+
+    @Test
+    void alunoDevePossuirVariosEstagios() {
+        Estagio primeiro = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+        Estagio segundo = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        assertEquals(2, aluno.getEstagios().size());
+        assertTrue(aluno.getEstagios().contains(primeiro));
+        assertTrue(aluno.getEstagios().contains(segundo));
+    }
+
+    @Test
+    void naoDeveDuplicarEstagioNaLista() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        estagio.setAluno(aluno);
+
+        assertEquals(1, aluno.getEstagios().size());
+    }
+
+    @Test
+    void deveAtualizarVinculoAoTrocarAluno() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        Aluno outroAluno = new Aluno(2L, "Outro Aluno",
+                "111.111.111-11", "outro@teste.com",
+                "(94) 99999-1111", "2026000001",
+                "Sistemas de Informação", "ATIVO");
+
+        estagio.setAluno(outroAluno);
+
+        assertTrue(aluno.getEstagios().isEmpty());
+        assertTrue(outroAluno.getEstagios().contains(estagio));
+        assertSame(outroAluno, estagio.getAluno());
+    }
+
+    @Test
+    void naoDeveAceitarAlunoNulo() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> estagio.setAluno(null));
+
+        assertSame(aluno, estagio.getAluno());
+    }
+
+    @Test
+    void naoDevePermitirAlteracaoDiretaDaLista() {
+        criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> aluno.getEstagios().clear());
+
+        assertEquals(1, aluno.getEstagios().size());
+    }
+
+    // Testes da associação entre Profissional e Estagio
+
+    @Test
+    void deveVincularSupervisorDaMesmaConcedente() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+        Profissional supervisor = new Profissional(
+                3L, "Carlos", "111.111.111-11", "carlos@teste.com",
+                "99999-1111", "Analista de Sistemas", "Analista",
+                "REG-001", concedente);
+
+        estagio.setSupervisor(supervisor);
+
+        assertSame(supervisor, estagio.getSupervisor());
+    }
+
+    @Test
+    void naoDeveAceitarSupervisorDeOutraConcedente() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+        Concedente outraEmpresa = new Concedente(
+                "Outra Empresa", "11.111.111/0001-11",
+                AmbitoEstagio.EXTERNO);
+        Profissional supervisor = new Profissional(
+                3L, "Carlos", "111.111.111-11", "carlos@teste.com",
+                "99999-1111", "Analista de Sistemas", "Analista",
+                "REG-001", outraEmpresa);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> estagio.setSupervisor(supervisor));
+    }
+
+    @Test
+    void naoDeveCriarProfissionalSemConcedente() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Profissional(
+                        3L, "Carlos", "111.111.111-11", "carlos@teste.com",
+                        "99999-1111", "Analista de Sistemas", "Analista",
+                        "REG-001", null));
+    }
+
+    @Test
+    void naoDeveTrocarConcedenteComSupervisorVinculado() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+        Profissional supervisor = new Profissional(
+                3L, "Carlos", "111.111.111-11", "carlos@teste.com",
+                "99999-1111", "Analista de Sistemas", "Analista",
+                "REG-001", concedente);
+        estagio.setSupervisor(supervisor);
+        Concedente outraEmpresa = new Concedente(
+                "Outra Empresa",
+                "11.111.111/0001-11",
+                AmbitoEstagio.EXTERNO);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> estagio.setConcedente(outraEmpresa));
+        assertSame(concedente, estagio.getConcedente());
+    }
+
+    @Test
+    void deveObterAmbitoDaConcedente() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        assertEquals(AmbitoEstagio.EXTERNO, estagio.getAmbito());
+    }
+
+    @Test
+    void deveAtualizarAmbitoAoTrocarConcedente() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        Concedente universidade = new Concedente(
+                "Unifesspa",
+                "DOCUMENTO-TESTE",
+                AmbitoEstagio.INTERNO);
+
+        estagio.setConcedente(universidade);
+
+        assertEquals(AmbitoEstagio.INTERNO, estagio.getAmbito());
+    }
+
+    @Test
+    void deveAceitarProfessorComoSupervisorInterno() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        Concedente universidade = new Concedente(
+                "Unifesspa", "DOCUMENTO-TESTE",
+                AmbitoEstagio.INTERNO);
+
+        estagio.setConcedente(universidade);
+
+        Professor professor = new Professor(
+                4L, "Professor Teste", "222.222.222-22",
+                "professor@teste.com", "99999-2222",
+                "SIAPE-001", "FACSI");
+
+        estagio.setSupervisor(professor);
+
+        assertSame(professor, estagio.getSupervisor());
+    }
+
+    @Test
+    void naoDeveAceitarProfessorComoSupervisorExterno() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        Professor professor = new Professor(
+                4L, "Professor Teste", "222.222.222-22",
+                "professor@teste.com", "99999-2222",
+                "SIAPE-001", "FACSI");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> estagio.setSupervisor(professor));
+    }
+
+    @Test
+    void naoDeveAceitarAlunoComoSupervisor() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> estagio.setSupervisor(aluno));
+    }
+
+    @Test
+    void naoDeveTrocarParaConcedenteExternaComProfessor() {
+        Estagio estagio = criarEstagio(INICIO_PERIODO, FIM_PERIODO);
+
+        Concedente universidade = new Concedente(
+                "Unifesspa", "DOCUMENTO-TESTE",
+                AmbitoEstagio.INTERNO);
+
+        estagio.setConcedente(universidade);
+
+        Professor professor = new Professor(
+                4L, "Professor Teste", "222.222.222-22",
+                "professor@teste.com", "99999-2222",
+                "SIAPE-001", "FACSI");
+
+        estagio.setSupervisor(professor);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> estagio.setConcedente(concedente));
+
+        assertSame(universidade, estagio.getConcedente());
+    }
+
     private Estagio criarEstagio(LocalDate dataInicio, LocalDate dataFimPrevista) {
-        Estagio estagio = new Estagio(aluno, concedente, ModalidadeEstagio.OBRIGATORIO,
-                OrigemEstagio.CONTATO_DIRETO, AmbitoEstagio.EXTERNO);
+        Estagio estagio = new Estagio(
+                aluno, concedente,
+                ModalidadeEstagio.OBRIGATORIO,
+                OrigemEstagio.CONTATO_DIRETO);
+
         estagio.setDataInicio(dataInicio);
         estagio.setDataFimPrevista(dataFimPrevista);
+
         return estagio;
     }
 

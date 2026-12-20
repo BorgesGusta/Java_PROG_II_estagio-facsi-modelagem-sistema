@@ -1,10 +1,14 @@
 package br.edu.unifesspa.facsi.estagio.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Aluno extends Pessoa {
 
     private String matricula;
     private String curso;
     private String situacaoAcademica;
+    private final List<Estagio> estagios = new ArrayList<>();
 
     public Aluno(
             Long id,
@@ -44,5 +48,24 @@ public class Aluno extends Pessoa {
 
     public void setSituacaoAcademica(String situacaoAcademica) {
         this.situacaoAcademica = situacaoAcademica;
+    }
+
+    // Consulta dos estágios
+    public List<Estagio> getEstagios() {
+        return List.copyOf(estagios);
+    }
+
+    // Vinculação de estágio
+    void vincularEstagio(Estagio estagio) {
+        if (estagio != null
+                && estagio.getAluno() == this
+                && !estagios.contains(estagio)) {
+            estagios.add(estagio);
+        }
+    }
+
+    //Desvinculação de estágio
+    void desvincularEstagio(Estagio estagio) {
+        estagios.remove(estagio);
     }
 }

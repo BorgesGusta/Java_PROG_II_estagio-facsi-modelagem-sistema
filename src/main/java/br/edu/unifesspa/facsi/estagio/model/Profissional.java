@@ -5,6 +5,7 @@ public class Profissional extends Pessoa {
     private String profissao;
     private String cargo;
     private String registroProfissional;
+    private Concedente concedente;
 
     public Profissional(
             Long id,
@@ -14,12 +15,18 @@ public class Profissional extends Pessoa {
             String telefone,
             String profissao,
             String cargo,
-            String registroProfissional
-    ) {
+            String registroProfissional,
+            Concedente concedente) {
         super(id, nome, cpf, email, telefone);
         this.profissao = profissao;
         this.cargo = cargo;
         this.registroProfissional = registroProfissional;
+        if (concedente == null) {
+            throw new IllegalArgumentException(
+                    "O profissional deve possuir uma concedente.");
+        }
+
+        this.concedente = concedente;
     }
 
     public String getProfissao() {
@@ -44,5 +51,9 @@ public class Profissional extends Pessoa {
 
     public void setRegistroProfissional(String registroProfissional) {
         this.registroProfissional = registroProfissional;
+    }
+
+    public Concedente getConcedente() {
+        return concedente;
     }
 }

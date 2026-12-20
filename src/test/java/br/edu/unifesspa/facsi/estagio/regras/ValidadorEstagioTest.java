@@ -40,7 +40,7 @@ class ValidadorEstagioTest {
     void prepararCenario() {
         aluno = new Aluno(1L, "Aluno Teste", "000.000.000-00", "aluno@teste.com", "(94) 99999-0000",
                 "2026000000", "Sistemas de Informação", "ATIVO");
-        concedente = new Concedente("Empresa Teste", "00.000.000/0001-00");
+        concedente = new Concedente("Empresa Teste", "00.000.000/0001-00", AmbitoEstagio.EXTERNO);
         convenio = new Convenio("CONV-TESTE", concedente);
         convenio.setDataInicio(LocalDate.of(2026, 1, 1));
         convenio.setDataFim(LocalDate.of(2030, 12, 31));
@@ -457,11 +457,22 @@ class ValidadorEstagioTest {
     }
 
     private Estagio criarEstagio(ModalidadeEstagio modalidade, AmbitoEstagio ambito) {
-        Estagio estagio = new Estagio(aluno, concedente, modalidade, OrigemEstagio.CONTATO_DIRETO, ambito);
-        estagio.setDataInicio(DATA_INICIO);
-        estagio.setDataFimPrevista(DATA_FIM_PREVISTA);
-        return estagio;
+    Concedente concedenteDoEstagio = concedente;
+
+    if (ambito != AmbitoEstagio.EXTERNO) {
+        concedenteDoEstagio = new Concedente(
+                "Concedente Teste", "DOCUMENTO-TESTE", ambito);
     }
+
+    Estagio estagio = new Estagio(
+            aluno, concedenteDoEstagio, modalidade,
+            OrigemEstagio.CONTATO_DIRETO);
+
+    estagio.setDataInicio(DATA_INICIO);
+    estagio.setDataFimPrevista(DATA_FIM_PREVISTA);
+
+    return estagio;
+}
 
     private Estagio criarEstagioComDocumentos(ModalidadeEstagio modalidade, AmbitoEstagio ambito) {
         Estagio estagio = criarEstagio(modalidade, ambito);
